@@ -127,7 +127,7 @@
   .main { position: relative; z-index: 1; margin-left: var(--sidebar-w); padding: 0 48px 110px; }
 
   /* ---- hero ---- */
-  .hero { padding: 90px 0 60px; position: relative; }
+  .hero { padding: 50px 0 20px; position: relative; }
   .hero-glow {
     position: absolute; top: -60px; right: 0; width: 480px; height: 480px;
     background: radial-gradient(circle, rgba(139,92,246,.14), transparent 65%);
@@ -153,6 +153,8 @@
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
   .hero p.lead { color: var(--muted); font-size: 1.08rem; max-width: 540px; margin-top: 18px; }
+  .hero p.author { margin-top: 14px; font-size: .85rem; color: var(--muted); letter-spacing: .3px; }
+  .hero p.author b { color: var(--ink); font-weight: 600; letter-spacing: 1.5px; }
   .hero-stats { display: flex; gap: 38px; margin-top: 38px; flex-wrap: wrap; }
   .hstat .v { font-family: var(--display); font-size: 1.9rem; font-weight: 700; letter-spacing: -.5px; }
   .hstat .v.c1 { color: var(--violet); } .hstat .v.c2 { color: var(--cyan); } .hstat .v.c3 { color: #a3e635; }
@@ -379,6 +381,7 @@
     <div class="eyebrow"><svg class="ico" style="width:14px;height:14px"><use href="#i-box"/></svg> Docker Cheat Sheet</div>
     <h1>The only <span class="grad">Docker guide</span> you'll ever need.</h1>
     <p class="lead">Every command from first principles to production — organized, explained, and one click from your clipboard.</p>
+    <p class="author">by <b>SALMAN KALAM</b></p>
     <div class="hero-stats">
       <div class="hstat"><div class="v c1">43</div><div class="l">Commands</div></div>
       <div class="hstat"><div class="v c2">9</div><div class="l">Sections</div></div>
