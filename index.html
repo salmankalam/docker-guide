@@ -50,13 +50,6 @@
   .ico { width: 20px; height: 20px; flex-shrink: 0; }
   .ico use { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---- progress ---- */
-  .progress-bar {
-    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-    background: linear-gradient(90deg, var(--violet), var(--cyan), #a3e635);
-    z-index: 999;
-  }
-
   /* ---- sidebar ---- */
   .sidebar {
     position: fixed; top: 0; left: 0; bottom: 0;
@@ -105,6 +98,12 @@
   .side-nav a:hover .chip-ico { color: var(--ink); border-color: #34344f; }
   .side-nav a.active { background: var(--surface); color: var(--ink); }
   .side-nav a.active .chip-ico { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .side-nav a .count {
+    margin-left: auto; font-family: var(--display); font-size: .68rem; font-weight: 700;
+    color: var(--muted); background: var(--surface-2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 1px 8px;
+  }
+  .side-nav a.active .count { color: #fff; background: var(--violet); border-color: var(--violet); }
   .side-divider { height: 1px; background: var(--line); margin: 8px 14px; }
   .side-foot {
     padding: 16px 22px; border-top: 1px solid var(--line);
@@ -192,7 +191,7 @@
   .def:nth-child(3) .analogy { color: #9ff0cf; border-color: rgba(52,211,153,.25); }
 
   /* ---- section ---- */
-  .section { margin-top: 70px; scroll-margin-top: 28px; }
+  .section { margin-top: 108px; scroll-margin-top: 28px; }
   .s-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
   .s-badge {
     width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
@@ -284,17 +283,21 @@
   .warn::before { content: 'WARN'; background: rgba(248,113,113,.16); color: #fca5a5; }
 
   /* ---- cheat sheet ---- */
-  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
-  .cheat-item {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
-    padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: border-color .2s, transform .15s;
+  .sheet-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table.sheet { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 460px; }
+  table.sheet th {
+    text-align: left; background: var(--surface-2); color: var(--muted);
+    padding: 13px 18px; font-size: .7rem; letter-spacing: .6px; text-transform: uppercase;
+    font-family: var(--display); font-weight: 600; border-bottom: 1px solid var(--line);
   }
-  .cheat-item:hover { border-color: color-mix(in srgb, #fb923c 40%, transparent); transform: translateY(-1px); }
-  .cheat-label { font-size: .84rem; font-weight: 600; color: var(--muted); min-width: 138px; }
-  .cheat-code {
+  table.sheet td { padding: 12px 18px; border-top: 1px solid var(--line); }
+  table.sheet tr:first-child td { border-top: none; }
+  table.sheet td:first-child { color: var(--muted); font-weight: 500; }
+  table.sheet code.cheat-code {
     background: var(--code-bg); border: 1px solid var(--line); border-radius: 7px;
-    padding: 5px 11px; font-family: var(--mono); font-size: .79rem; color: #a5f0fb; white-space: nowrap;
+    padding: 4px 11px; font-family: var(--mono); font-size: .8rem; color: #a5f0fb; white-space: nowrap;
   }
+  table.sheet tr:hover td { background: var(--surface-2); }
 
   footer {
     text-align: center; color: var(--muted); font-size: .8rem;
@@ -309,7 +312,6 @@
     .menu-overlay.show { display: block; }
     .main { margin-left: 0; padding: 0 18px 80px; padding-top: 64px; }
     .hero { padding-top: 26px; }
-    .cheat-grid { grid-template-columns: 1fr; }
     .def { grid-template-columns: 1fr; }
     .def .dico { grid-row: auto; margin-bottom: 6px; }
     .s-count { margin-left: 0; }
@@ -344,7 +346,6 @@
   </defs>
 </svg>
 
-<div class="progress-bar" id="progressBar"></div>
 <button class="menu-toggle" id="menuToggle" aria-label="Menu">&#9776;</button>
 <div class="menu-overlay" id="menuOverlay"></div>
 
@@ -355,15 +356,15 @@
   </div>
   <nav class="side-nav" id="sideNav">
     <a href="#concepts"><span class="chip-ico"><svg class="ico"><use href="#i-stack"/></svg></span> Concepts</a>
-    <a href="#s1"><span class="chip-ico"><svg class="ico"><use href="#i-rocket"/></svg></span> Get Started</a>
-    <a href="#s2"><span class="chip-ico"><svg class="ico"><use href="#i-hammer"/></svg></span> Build Images</a>
-    <a href="#s3"><span class="chip-ico"><svg class="ico"><use href="#i-cube"/></svg></span> Run Containers</a>
-    <a href="#s4"><span class="chip-ico"><svg class="ico"><use href="#i-search"/></svg></span> Inspect</a>
-    <a href="#s5"><span class="chip-ico"><svg class="ico"><use href="#i-trash"/></svg></span> Stop &amp; Remove</a>
-    <a href="#s6"><span class="chip-ico"><svg class="ico"><use href="#i-cloud"/></svg></span> Docker Hub</a>
-    <a href="#s7"><span class="chip-ico"><svg class="ico"><use href="#i-broom"/></svg></span> Cleanup</a>
-    <a href="#s8"><span class="chip-ico"><svg class="ico"><use href="#i-grid"/></svg></span> Everyday Extras</a>
-    <a href="#s9"><span class="chip-ico"><svg class="ico"><use href="#i-layers"/></svg></span> Build Flags</a>
+    <a href="#s1"><span class="chip-ico"><svg class="ico"><use href="#i-rocket"/></svg></span> Get Started<span class="count">6</span></a>
+    <a href="#s2"><span class="chip-ico"><svg class="ico"><use href="#i-hammer"/></svg></span> Build Images<span class="count">2</span></a>
+    <a href="#s3"><span class="chip-ico"><svg class="ico"><use href="#i-cube"/></svg></span> Run Containers<span class="count">6</span></a>
+    <a href="#s4"><span class="chip-ico"><svg class="ico"><use href="#i-search"/></svg></span> Inspect<span class="count">5</span></a>
+    <a href="#s5"><span class="chip-ico"><svg class="ico"><use href="#i-trash"/></svg></span> Stop &amp; Remove<span class="count">6</span></a>
+    <a href="#s6"><span class="chip-ico"><svg class="ico"><use href="#i-cloud"/></svg></span> Docker Hub<span class="count">4</span></a>
+    <a href="#s7"><span class="chip-ico"><svg class="ico"><use href="#i-broom"/></svg></span> Cleanup<span class="count">5</span></a>
+    <a href="#s8"><span class="chip-ico"><svg class="ico"><use href="#i-grid"/></svg></span> Everyday Extras<span class="count">7</span></a>
+    <a href="#s9"><span class="chip-ico"><svg class="ico"><use href="#i-layers"/></svg></span> Build Flags<span class="count">2</span></a>
     <div class="side-divider"></div>
     <a href="#cheat"><span class="chip-ico"><svg class="ico"><use href="#i-bolt"/></svg></span> Cheat Sheet</a>
   </nav>
@@ -580,33 +581,33 @@ docker compose down<button class="copy-btn">Copy</button></code></pre></div></di
       <h2 class="s-title">The 60-Second Cheat Sheet</h2>
     </div>
     <p class="s-desc">The commands you'll type 90% of the time.</p>
-    <div class="cheat-grid">
-      <div class="cheat-item"><span class="cheat-label">Run something</span><span class="cheat-code">docker run hello-world</span></div>
-      <div class="cheat-item"><span class="cheat-label">Background + port</span><span class="cheat-code">docker run -d --name api -p 5001:5000 img</span></div>
-      <div class="cheat-item"><span class="cheat-label">What's running</span><span class="cheat-code">docker ps</span></div>
-      <div class="cheat-item"><span class="cheat-label">All containers</span><span class="cheat-code">docker ps -a</span></div>
-      <div class="cheat-item"><span class="cheat-label">Read output</span><span class="cheat-code">docker logs api</span></div>
-      <div class="cheat-item"><span class="cheat-label">Shell inside</span><span class="cheat-code">docker exec -it api bash</span></div>
-      <div class="cheat-item"><span class="cheat-label">Stop it</span><span class="cheat-code">docker stop api</span></div>
-      <div class="cheat-item"><span class="cheat-label">Delete it</span><span class="cheat-code">docker rm -f api</span></div>
-      <div class="cheat-item"><span class="cheat-label">List images</span><span class="cheat-code">docker images</span></div>
-      <div class="cheat-item"><span class="cheat-label">Remove image</span><span class="cheat-code">docker rmi img</span></div>
-      <div class="cheat-item"><span class="cheat-label">Build my own</span><span class="cheat-code">docker build -t myapp .</span></div>
-      <div class="cheat-item"><span class="cheat-label">Publish it</span><span class="cheat-code">docker tag myapp u/img:1.0 && docker push u/img:1.0</span></div>
-      <div class="cheat-item"><span class="cheat-label">Clean all</span><span class="cheat-code">docker system prune</span></div>
+    <div class="sheet-wrap">
+      <table class="sheet">
+        <thead><tr><th>I want to…</th><th>Command</th></tr></thead>
+        <tbody>
+          <tr><td>Run something</td><td><code class="cheat-code">docker run hello-world</code></td></tr>
+          <tr><td>Background + port</td><td><code class="cheat-code">docker run -d --name api -p 5001:5000 img</code></td></tr>
+          <tr><td>What's running</td><td><code class="cheat-code">docker ps</code></td></tr>
+          <tr><td>All containers</td><td><code class="cheat-code">docker ps -a</code></td></tr>
+          <tr><td>Read output</td><td><code class="cheat-code">docker logs api</code></td></tr>
+          <tr><td>Shell inside</td><td><code class="cheat-code">docker exec -it api bash</code></td></tr>
+          <tr><td>Stop it</td><td><code class="cheat-code">docker stop api</code></td></tr>
+          <tr><td>Delete it</td><td><code class="cheat-code">docker rm -f api</code></td></tr>
+          <tr><td>List images</td><td><code class="cheat-code">docker images</code></td></tr>
+          <tr><td>Remove image</td><td><code class="cheat-code">docker rmi img</code></td></tr>
+          <tr><td>Build my own</td><td><code class="cheat-code">docker build -t myapp .</code></td></tr>
+          <tr><td>Publish it</td><td><code class="cheat-code">docker tag myapp u/img:1.0 &&amp; docker push u/img:1.0</code></td></tr>
+          <tr><td>Clean all</td><td><code class="cheat-code">docker system prune</code></td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <footer>Built from hands-on notes &middot; Docker Command Guide &middot; <b>43 commands</b> across <b>9 sections</b></footer>
+  <footer>Authored by <b>SALMAN KALAM</b> &middot; Built from hands-on notes &middot; <b>43 commands</b> across <b>9 sections</b></footer>
 
 </div>
 
 <script>
-  window.addEventListener('scroll', function () {
-    var h = document.documentElement;
-    document.getElementById('progressBar').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
-  });
-
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.closest('pre').querySelector('code');
