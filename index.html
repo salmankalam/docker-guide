@@ -3,911 +3,610 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Docker Command Guide — From Notes to Mastery</title>
+<title>Docker Command Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0b1322;
-    --surface: #121d30;
-    --ink: #e8eef6;
-    --muted: #94a7bd;
-    --line: #23324a;
-    --accent: #2ad0e8;
-    --accent-dark: #7fe3f5;
-    --blue: #3aa0ff;
-    --code-bg: #0a111f;
-    --code-ink: #d7e5f2;
-    --badge-bg: rgba(42,208,232,.12);
-    --tip-bg: rgba(240,180,41,.09);
-    --tip-border: #e9b53a;
-    --warn-bg: rgba(228,88,88,.1);
-    --warn-border: #e05858;
-    --radius: 14px;
+    --bg: #08080d;
+    --bg-2: #0d0d16;
+    --surface: #11111c;
+    --surface-2: #161624;
+    --ink: #eef0f6;
+    --muted: #8a8ca3;
+    --line: #23233a;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --code-bg: #07070e;
+    --code-ink: #d5e1f5;
+    --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+    --display: "Space Grotesk", system-ui, sans-serif;
+    --body: "Inter", system-ui, -apple-system, sans-serif;
+    --r: 16px;
+    --sidebar-w: 244px;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; color-scheme: dark; }
-
   body {
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--body);
     background: var(--bg);
     color: var(--ink);
-    line-height: 1.65;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* dotted grid backdrop */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(rgba(139,92,246,.06) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  /* ---------- Header ---------- */
-  header {
-    background: linear-gradient(135deg, #050b16 0%, #0a1e33 55%, #0c4258 130%);
-    color: #fff;
-    padding: 64px 24px 88px;
-    text-align: center;
-  }
-  header .whale {
-    width: 74px; height: 74px;
-    margin: 0 auto 18px;
-    background: rgba(255,255,255,.07);
-    border-radius: 20px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 38px;
-    border: 1px solid rgba(255,255,255,.15);
-  }
-  header h1 {
-    font-size: clamp(1.9rem, 4vw, 2.8rem);
-    letter-spacing: -.5px;
-  }
-  header p.sub {
-    max-width: 620px;
-    margin: 14px auto 0;
-    color: #93b7cf;
-    font-size: 1.05rem;
-  }
-  .chips {
-    margin-top: 26px;
-    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-  }
-  .chip {
-    background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.18);
-    padding: 7px 16px;
-    border-radius: 999px;
-    font-size: .85rem;
-    font-weight: 600;
-  }
-  .chip b { color: #7fe3f5; }
+  /* ---- icon system ---- */
+  .ico { width: 20px; height: 20px; flex-shrink: 0; }
+  .ico use { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---------- Nav (wrapping pills, no horizontal scroll) ---------- */
-  nav {
-    position: sticky; top: 0;
-    background: rgba(11,19,34,.9);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+  /* ---- progress ---- */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--violet), var(--cyan), #a3e635);
+    z-index: 999;
+  }
+
+  /* ---- sidebar ---- */
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: rgba(13,13,22,.85);
+    backdrop-filter: blur(14px);
+    border-right: 1px solid var(--line);
+    z-index: 80;
+    display: flex; flex-direction: column;
+    overflow-y: auto; scrollbar-width: none;
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    padding: 22px 22px 18px;
     border-bottom: 1px solid var(--line);
-    z-index: 50;
   }
-  nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px 8px;
-    list-style: none;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 12px 16px;
+  .brand .mark {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--violet), var(--cyan));
+    display: grid; place-items: center; color: #06060c;
+    box-shadow: 0 6px 18px rgba(139,92,246,.4);
   }
-  nav a {
-    display: inline-block;
-    padding: 7px 13px;
-    border-radius: 999px;
-    border: 1px solid transparent;
+  .brand .mark .ico { width: 20px; height: 20px; }
+  .brand .mark .ico use { stroke: #06060c; }
+  .brand .name { font-family: var(--display); font-weight: 700; font-size: 1.02rem; letter-spacing: -.3px; }
+  .brand .name small { display: block; font-family: var(--body); font-weight: 500; font-size: .66rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .side-nav { flex: 1; padding: 14px 12px; }
+  .side-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px;
+    color: var(--muted); text-decoration: none;
+    font-size: .82rem; font-weight: 500;
+    transition: all .15s; margin-bottom: 3px;
+  }
+  .side-nav a .chip-ico {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
+    background: var(--surface-2); border: 1px solid var(--line);
     color: var(--muted);
-    text-decoration: none;
-    font-size: .84rem;
-    font-weight: 600;
-    transition: all .15s ease;
+    transition: all .15s;
   }
-  nav a:hover, nav a:focus {
-    background: var(--badge-bg);
-    border-color: rgba(42,208,232,.3);
-    color: var(--accent-dark);
+  .side-nav a .chip-ico .ico { width: 16px; height: 16px; }
+  .side-nav a:hover { color: var(--ink); background: var(--surface); }
+  .side-nav a:hover .chip-ico { color: var(--ink); border-color: #34344f; }
+  .side-nav a.active { background: var(--surface); color: var(--ink); }
+  .side-nav a.active .chip-ico { background: var(--violet); border-color: var(--violet); color: #fff; }
+  .side-divider { height: 1px; background: var(--line); margin: 8px 14px; }
+  .side-foot {
+    padding: 16px 22px; border-top: 1px solid var(--line);
+    font-size: .7rem; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
   }
+  .side-foot .live { width: 7px; height: 7px; border-radius: 50%; background: #a3e635; box-shadow: 0 0 8px #a3e635; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
 
-  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 90px; }
+  /* ---- mobile ---- */
+  .menu-toggle {
+    display: none; position: fixed; top: 14px; left: 14px;
+    width: 42px; height: 42px; z-index: 90;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 11px; color: var(--ink);
+    font-size: 18px; cursor: pointer; align-items: center; justify-content: center;
+  }
+  .menu-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 70; }
 
-  /* ---------- Definitions (stacked rows) ---------- */
-  .defs {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: -52px;
-  }
-  .def-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 26px 28px;
-    box-shadow: 0 14px 34px rgba(0,0,0,.35);
-    display: grid;
-    grid-template-columns: 62px 1fr;
-    column-gap: 22px;
-  }
-  .def-card:nth-child(1) { border-left: 3px solid #3aa0ff; }
-  .def-card:nth-child(2) { border-left: 3px solid var(--accent); }
-  .def-card:nth-child(3) { border-left: 3px solid #46d68c; }
-  .def-card .icon {
-    grid-row: 1 / span 3;
-    width: 58px; height: 58px;
-    border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 27px;
-  }
-  .def-card:nth-child(1) .icon { background: rgba(58,160,255,.16); }
-  .def-card:nth-child(2) .icon { background: rgba(42,208,232,.16); }
-  .def-card:nth-child(3) .icon { background: rgba(70,214,140,.16); }
-  .def-card h3 { font-size: 1.15rem; margin-bottom: 8px; }
-  .def-card p { color: var(--muted); font-size: .98rem; max-width: 78ch; }
-  .def-card .analogy {
-    margin-top: 14px;
-    align-self: start;
-    font-size: .87rem;
-    color: var(--accent-dark);
-    background: var(--badge-bg);
-    border-radius: 8px;
-    padding: 8px 12px;
-  }
+  /* ---- main ---- */
+  .main { position: relative; z-index: 1; margin-left: var(--sidebar-w); padding: 0 48px 110px; }
 
-  /* ---------- Sections ---------- */
-  section { margin-top: 70px; scroll-margin-top: 112px; }
-  .sec-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
-  .sec-num {
-    font-size: 2.6rem;
-    font-weight: 800;
-    color: transparent;
-    -webkit-text-stroke: 1.6px var(--accent);
-    line-height: 1;
+  /* ---- hero ---- */
+  .hero { padding: 90px 0 60px; position: relative; }
+  .hero-glow {
+    position: absolute; top: -60px; right: 0; width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(139,92,246,.14), transparent 65%);
+    pointer-events: none;
   }
-  .sec-head h2 { font-size: clamp(1.3rem, 2.6vw, 1.7rem); letter-spacing: -.3px; }
-  .sec-count {
-    font-size: .78rem;
-    font-weight: 700;
-    color: var(--accent-dark);
-    background: var(--badge-bg);
-    padding: 4px 12px;
-    border-radius: 999px;
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--display); font-weight: 600; font-size: .72rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--cyan);
+    border: 1px solid rgba(34,211,238,.25);
+    background: rgba(34,211,238,.07);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 22px;
   }
-  .sec-desc { color: var(--muted); margin-bottom: 24px; max-width: 760px; }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+    font-weight: 700; letter-spacing: -1.2px; line-height: 1.08;
+    max-width: 640px;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(120deg, var(--violet), var(--cyan) 55%, #a3e635);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p.lead { color: var(--muted); font-size: 1.08rem; max-width: 540px; margin-top: 18px; }
+  .hero-stats { display: flex; gap: 38px; margin-top: 38px; flex-wrap: wrap; }
+  .hstat .v { font-family: var(--display); font-size: 1.9rem; font-weight: 700; letter-spacing: -.5px; }
+  .hstat .v.c1 { color: var(--violet); } .hstat .v.c2 { color: var(--cyan); } .hstat .v.c3 { color: #a3e635; }
+  .hstat .l { font-size: .76rem; color: var(--muted); margin-top: 2px; }
 
-  /* ---------- Command cards ---------- */
-  .cmd-list { display: flex; flex-direction: column; gap: 16px; counter-reset: cmd; }
+  /* ---- definitions ---- */
+  .defs { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+  .def {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--r); padding: 26px 30px;
+    display: grid; grid-template-columns: 54px 1fr; column-gap: 22px;
+    position: relative; overflow: hidden; transition: border-color .2s, transform .15s;
+  }
+  .def:hover { border-color: #34344f; transform: translateY(-1px); }
+  .def::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .def:nth-child(1)::before { background: var(--violet); }
+  .def:nth-child(2)::before { background: var(--cyan); }
+  .def:nth-child(3)::before { background: #34d399; }
+  .def .dico {
+    grid-row: 1 / span 3; width: 50px; height: 50px; border-radius: 13px;
+    display: grid; place-items: center; color: #fff;
+  }
+  .def:nth-child(1) .dico { background: rgba(139,92,246,.16); color: var(--violet); }
+  .def:nth-child(2) .dico { background: rgba(34,211,238,.16); color: var(--cyan); }
+  .def:nth-child(3) .dico { background: rgba(52,211,153,.16); color: #34d399; }
+  .def .dico .ico { width: 24px; height: 24px; }
+  .def h3 { font-family: var(--display); font-size: 1.08rem; font-weight: 600; margin-bottom: 6px; }
+  .def p { color: var(--muted); font-size: .92rem; }
+  .def .analogy {
+    margin-top: 10px; align-self: start; font-size: .82rem;
+    border-radius: 9px; padding: 8px 13px;
+    background: var(--surface-2); border: 1px solid var(--line); color: #c7c9e0;
+  }
+  .def:nth-child(1) .analogy { color: #c4b5fd; border-color: rgba(139,92,246,.25); }
+  .def:nth-child(2) .analogy { color: #a5f0fb; border-color: rgba(34,211,238,.25); }
+  .def:nth-child(3) .analogy { color: #9ff0cf; border-color: rgba(52,211,153,.25); }
+
+  /* ---- section ---- */
+  .section { margin-top: 70px; scroll-margin-top: 28px; }
+  .s-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .s-badge {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    display: grid; place-items: center; color: #fff;
+    background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .s-badge .ico { width: 20px; height: 20px; }
+  .s-title { font-family: var(--display); font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 600; letter-spacing: -.4px; }
+  .s-count {
+    font-family: var(--display); font-size: .72rem; font-weight: 600;
+    padding: 4px 11px; border-radius: 999px; margin-left: auto;
+    border: 1px solid var(--line); background: var(--surface);
+  }
+  .s-desc { color: var(--muted); font-size: .92rem; margin-bottom: 24px; max-width: 720px; }
+
+  /* per-section accent via --c */
+  .section { --c: var(--violet); }
+  #s1 { --c: var(--cyan); }
+  #s2 { --c: #f472b6; }
+  #s3 { --c: #34d399; }
+  #s4 { --c: #fbbf24; }
+  #s5 { --c: #f87171; }
+  #s6 { --c: #60a5fa; }
+  #s7 { --c: #a3e635; }
+  #s8 { --c: #c084fc; }
+  #s9 { --c: #2dd4bf; }
+  #cheat { --c: #fb923c; }
+  .s-badge { color: var(--c); border-color: color-mix(in srgb, var(--c) 35%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .s-count { color: var(--c); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
+
+  /* ---- command cards ---- */
+  .cmds { display: flex; flex-direction: column; gap: 12px; }
   .cmd {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 18px 20px;
-    display: grid;
-    grid-template-columns: 46px 1fr;
-    gap: 16px;
-    transition: box-shadow .15s ease, transform .15s ease;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 17px 22px;
+    display: grid; grid-template-columns: 36px 1fr; gap: 18px;
+    transition: border-color .2s, transform .15s;
   }
-  .cmd:hover { box-shadow: 0 10px 26px rgba(0,0,0,.45); transform: translateY(-1px); }
-  .num {
-    width: 40px; height: 40px;
-    border-radius: 50%;
-    background: var(--badge-bg);
-    color: var(--accent-dark);
-    font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    font-size: .95rem;
+  .cmd:hover { border-color: color-mix(in srgb, var(--c) 35%, transparent); transform: translateY(-1px); }
+  .cmd .n {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; margin-top: 2px;
+    display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: .82rem;
+    color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
   }
   .cmd-body { min-width: 0; }
-  .cmd-title { font-weight: 700; margin-bottom: 4px; }
-  .cmd-note { color: var(--muted); font-size: .92rem; margin-bottom: 10px; }
+  .cmd-title { font-weight: 600; font-size: .95rem; margin-bottom: 4px; }
+  .cmd-note { color: var(--muted); font-size: .88rem; margin-bottom: 10px; }
+  .cmd-note code { background: color-mix(in srgb, var(--c) 10%, transparent); padding: 1px 6px; border-radius: 5px; font-family: var(--mono); font-size: .82rem; }
 
   pre {
-    position: relative;
-    background: var(--code-bg);
-    color: var(--code-ink);
-    border: 1px solid #1e2c45;
-    border-radius: 10px;
-    padding: 14px 96px 14px 16px;
-    overflow-x: auto;
-    font-size: .88rem;
-    line-height: 1.55;
+    position: relative; background: var(--code-bg); color: var(--code-ink);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 92px 14px 16px; overflow-x: auto;
+    font-size: .86rem; line-height: 1.55;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
   }
-  pre code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; }
+  pre code { font-family: var(--mono); }
   .copy-btn {
-    position: absolute;
-    top: 8px; right: 8px;
-    background: rgba(255,255,255,.1);
-    color: #cfe3f2;
-    border: 1px solid rgba(255,255,255,.18);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: .72rem;
-    cursor: pointer;
-    font-family: inherit;
+    position: absolute; top: 8px; right: 8px;
+    background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--line); border-radius: 7px;
+    padding: 4px 11px; font-size: .7rem; font-weight: 600;
+    cursor: pointer; font-family: var(--body); transition: all .15s;
   }
-  .copy-btn:hover { background: rgba(255,255,255,.2); }
+  .copy-btn:hover { color: var(--c); border-color: color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent); }
 
-  .flags { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-  .flag {
-    font-size: .84rem;
-    color: var(--muted);
-  }
+  .flags { margin-top: 11px; display: flex; flex-direction: column; gap: 5px; }
+  .flag { font-size: .83rem; color: var(--muted); }
   .flag code.k {
-    background: var(--badge-bg);
-    color: var(--accent-dark);
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-weight: 700;
-    font-family: Consolas, monospace;
-    font-size: .82rem;
-    margin-right: 6px;
+    background: color-mix(in srgb, var(--c) 10%, transparent); color: color-mix(in srgb, var(--c) 70%, #fff);
+    padding: 2px 8px; border-radius: 6px; font-weight: 700;
+    font-family: var(--mono); font-size: .8rem; margin-right: 4px;
   }
 
-  .tip {
-    background: var(--tip-bg);
-    border-left: 4px solid var(--tip-border);
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-size: .9rem;
-    color: #e9cd85;
-    margin-top: 18px;
+  .tip, .warn {
+    border-radius: 10px; padding: 13px 16px; font-size: .88rem; margin-top: 16px;
+    display: flex; align-items: flex-start; gap: 11px;
   }
-  .warn {
-    background: var(--warn-bg);
-    border-left: 4px solid var(--warn-border);
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-size: .9rem;
-    color: #f0a6a6;
-    margin-top: 18px;
+  .tip { background: rgba(251,191,36,.06); border: 1px solid rgba(251,191,36,.22); color: #fcd462; }
+  .warn { background: rgba(248,113,113,.06); border: 1px solid rgba(248,113,113,.22); color: #fca5a5; }
+  .tip::before, .warn::before {
+    font-family: var(--display); font-weight: 700; font-size: .62rem; letter-spacing: .6px;
+    padding: 2px 7px; border-radius: 5px; flex-shrink: 0; margin-top: 1px;
   }
+  .tip::before { content: 'TIP'; background: rgba(251,191,36,.16); color: #fcd462; }
+  .warn::before { content: 'WARN'; background: rgba(248,113,113,.16); color: #fca5a5; }
 
-  /* ---------- Cheat sheet ---------- */
-  .sheet-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
-  table.sheet { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 640px; }
-  table.sheet th {
-    text-align: left;
-    background: #0a1526;
-    color: #9dc2da;
-    padding: 12px 16px;
-    font-size: .8rem;
-    letter-spacing: .4px;
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--line);
+  /* ---- cheat sheet ---- */
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+  .cheat-item {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+    padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: border-color .2s, transform .15s;
   }
-  table.sheet td { padding: 11px 16px; border-top: 1px solid var(--line); vertical-align: top; }
-  table.sheet td:first-child { font-weight: 600; white-space: nowrap; }
-  table.sheet tr:hover td { background: #17243c; }
-  table.sheet code.c {
-    background: var(--code-bg);
-    color: #8fd8ea;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-family: Consolas, monospace;
-    font-size: .83rem;
-    white-space: nowrap;
+  .cheat-item:hover { border-color: color-mix(in srgb, #fb923c 40%, transparent); transform: translateY(-1px); }
+  .cheat-label { font-size: .84rem; font-weight: 600; color: var(--muted); min-width: 138px; }
+  .cheat-code {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 5px 11px; font-family: var(--mono); font-size: .79rem; color: #a5f0fb; white-space: nowrap;
   }
 
   footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: .85rem;
-    padding: 30px 20px 45px;
-    border-top: 1px solid var(--line);
+    text-align: center; color: var(--muted); font-size: .8rem;
+    padding: 34px 20px 50px; border-top: 1px solid var(--line); margin-top: 64px;
   }
+  footer b { color: var(--cyan); font-weight: 600; }
 
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); transition: transform .25s ease; }
+    .sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: flex; }
+    .menu-overlay.show { display: block; }
+    .main { margin-left: 0; padding: 0 18px 80px; padding-top: 64px; }
+    .hero { padding-top: 26px; }
+    .cheat-grid { grid-template-columns: 1fr; }
+    .def { grid-template-columns: 1fr; }
+    .def .dico { grid-row: auto; margin-bottom: 6px; }
+    .s-count { margin-left: 0; }
+    .s-head { flex-wrap: wrap; }
+  }
   @media (max-width: 560px) {
     .cmd { grid-template-columns: 1fr; }
-    .num { width: 34px; height: 34px; }
-    header { padding: 48px 18px 76px; }
-    .def-card { grid-template-columns: 46px 1fr; column-gap: 14px; padding: 20px 18px; }
-    .def-card .icon { width: 46px; height: 46px; font-size: 22px; }
+    .cmd .n { width: 30px; height: 30px; font-size: .75rem; }
+    .hero-stats { gap: 24px; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="whale">&#9875;</div>
-  <h1>Docker Command Guide</h1>
-  <p class="sub">A visual, organized handbook built from working notes — every command explained simply, grouped by task, and ready to copy.</p>
-  <div class="chips">
-    <span class="chip"><b>43</b> commands</span>
-    <span class="chip"><b>9</b> sections</span>
-    <span class="chip"><b>3</b> core concepts</span>
+<!-- ===== icon symbol library ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h.86c.85 0 1.65.34 2.25.93l1.25 1.25"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.27 6.96 8.73 5.05 8.73-5.05"/><path d="M12 22.08V12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12.6-1.6A4 4 0 0 0 6 19Z"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.4 4.6a2 2 0 0 0-2.83 0l-7.17 7.17a2 2 0 0 0-.59 1.42V17a1 1 0 0 0 1 1h3.82a2 2 0 0 0 1.41-.59L19.4 7.43a2 2 0 0 0 0-2.83Z"/><path d="M8 18v2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress-bar" id="progressBar"></div>
+<button class="menu-toggle" id="menuToggle" aria-label="Menu">&#9776;</button>
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="mark"><svg class="ico"><use href="#i-box"/></svg></div>
+    <div class="name">Docker<small>Command Guide</small></div>
   </div>
-</header>
+  <nav class="side-nav" id="sideNav">
+    <a href="#concepts"><span class="chip-ico"><svg class="ico"><use href="#i-stack"/></svg></span> Concepts</a>
+    <a href="#s1"><span class="chip-ico"><svg class="ico"><use href="#i-rocket"/></svg></span> Get Started</a>
+    <a href="#s2"><span class="chip-ico"><svg class="ico"><use href="#i-hammer"/></svg></span> Build Images</a>
+    <a href="#s3"><span class="chip-ico"><svg class="ico"><use href="#i-cube"/></svg></span> Run Containers</a>
+    <a href="#s4"><span class="chip-ico"><svg class="ico"><use href="#i-search"/></svg></span> Inspect</a>
+    <a href="#s5"><span class="chip-ico"><svg class="ico"><use href="#i-trash"/></svg></span> Stop &amp; Remove</a>
+    <a href="#s6"><span class="chip-ico"><svg class="ico"><use href="#i-cloud"/></svg></span> Docker Hub</a>
+    <a href="#s7"><span class="chip-ico"><svg class="ico"><use href="#i-broom"/></svg></span> Cleanup</a>
+    <a href="#s8"><span class="chip-ico"><svg class="ico"><use href="#i-grid"/></svg></span> Everyday Extras</a>
+    <a href="#s9"><span class="chip-ico"><svg class="ico"><use href="#i-layers"/></svg></span> Build Flags</a>
+    <div class="side-divider"></div>
+    <a href="#cheat"><span class="chip-ico"><svg class="ico"><use href="#i-bolt"/></svg></span> Cheat Sheet</a>
+  </nav>
+  <div class="side-foot"><span class="live"></span> 43 commands &middot; 9 sections</div>
+</aside>
 
-<nav aria-label="Sections">
-  <ul>
-    <li><a href="#concepts">Concepts</a></li>
-    <li><a href="#s1">1 · Get Started</a></li>
-    <li><a href="#s2">2 · Build Images</a></li>
-    <li><a href="#s3">3 · Run Containers</a></li>
-    <li><a href="#s4">4 · Inspect</a></li>
-    <li><a href="#s5">5 · Stop &amp; Remove</a></li>
-    <li><a href="#s6">6 · Docker Hub</a></li>
-    <li><a href="#s7">7 · Cleanup</a></li>
-    <li><a href="#s8">8 · Everyday Extras</a></li>
-    <li><a href="#s9">9 · Build Flags</a></li>
-    <li><a href="#cheat">Cheat Sheet</a></li>
-  </ul>
-</nav>
+<div class="main">
 
-<main>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="eyebrow"><svg class="ico" style="width:14px;height:14px"><use href="#i-box"/></svg> Docker Cheat Sheet</div>
+    <h1>The only <span class="grad">Docker guide</span> you'll ever need.</h1>
+    <p class="lead">Every command from first principles to production — organized, explained, and one click from your clipboard.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="v c1">43</div><div class="l">Commands</div></div>
+      <div class="hstat"><div class="v c2">9</div><div class="l">Sections</div></div>
+      <div class="hstat"><div class="v c3">3</div><div class="l">Core Concepts</div></div>
+    </div>
+  </div>
 
-  <!-- ================= CONCEPTS ================= -->
-  <section id="concepts">
+  <!-- CONCEPTS -->
+  <section id="concepts" class="section">
     <div class="defs">
-      <article class="def-card">
-        <div class="icon">&#128279;</div>
-        <h3>What is Docker?</h3>
-        <p>Docker is a tool that packages your application together with everything it needs (code, runtime, libraries, config) into one portable unit. Your app then runs exactly the same on your laptop, a teammate's machine, or a production server.</p>
-        <div class="analogy">It kills the classic excuse: "but it works on my machine!"</div>
+      <article class="def">
+        <div class="dico"><svg class="ico"><use href="#i-link"/></svg></div>
+        <div>
+          <h3>What is Docker?</h3>
+          <p>Docker is a tool that packages your application together with everything it needs (code, runtime, libraries, config) into one portable unit. Your app then runs exactly the same on your laptop, a teammate's machine, or a production server.</p>
+          <div class="analogy">It kills the classic excuse: "but it works on my machine!"</div>
+        </div>
       </article>
-      <article class="def-card">
-        <div class="icon">&#128230;</div>
-        <h3>What is an Image?</h3>
-        <p>An image is a read-only template — a snapshot of your app plus its environment. You build images from a <em>Dockerfile</em>, or download ready-made ones (like <strong>nginx</strong>) from Docker Hub. Images themselves don't run; they're the recipe.</p>
-        <div class="analogy">Like a class in programming, or an installer file before installation.</div>
+      <article class="def">
+        <div class="dico"><svg class="ico"><use href="#i-image"/></svg></div>
+        <div>
+          <h3>What is an Image?</h3>
+          <p>An image is a read-only template — a snapshot of your app plus its environment. You build images from a <em>Dockerfile</em>, or download ready-made ones (like <strong>nginx</strong>) from Docker Hub. Images themselves don't run; they're the recipe.</p>
+          <div class="analogy">Like a class in programming, or an installer file before installation.</div>
+        </div>
       </article>
-      <article class="def-card">
-        <div class="icon">&#9881;&#65039;</div>
-        <h3>What is a Container?</h3>
-        <p>A container is a running instance of an image — an isolated, lightweight process with its own filesystem, ports and process space. You can start, stop, inspect and delete containers freely; creating a new one takes seconds because the image stays untouched.</p>
-        <div class="analogy">Image = blueprint, Container = the actual running house.</div>
+      <article class="def">
+        <div class="dico"><svg class="ico"><use href="#i-box"/></svg></div>
+        <div>
+          <h3>What is a Container?</h3>
+          <p>A container is a running instance of an image — an isolated, lightweight process with its own filesystem, ports and process space. You can start, stop, inspect and delete containers freely; creating a new one takes seconds because the image stays untouched.</p>
+          <div class="analogy">Image = blueprint, Container = the actual running house.</div>
+        </div>
       </article>
     </div>
   </section>
 
-  <!-- ================= SECTION 1 ================= -->
-  <section id="s1">
-    <div class="sec-head">
-      <span class="sec-num">01</span>
-      <h2>Getting Started with Docker Hub Images</h2>
-      <span class="sec-count">6 commands</span>
+  <!-- S1 -->
+  <section id="s1" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-rocket"/></svg></span>
+      <h2 class="s-title">Getting Started with Docker Hub Images</h2>
+      <span class="s-count">6 commands</span>
     </div>
-    <p class="sec-desc">Your first steps: pull an image from Docker Hub, turn it into a container, and watch it work. <strong>Docker Hub</strong> is the public registry where ready-made images live.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Create a container from a Docker Hub image</div>
-          <p class="cmd-note">Downloads the image if missing and creates a container from it (does not run it yet).</p>
-          <pre><code>docker container create hello-world<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Start an existing container</div>
-          <p class="cmd-note">Use the first characters of the container ID — three are usually enough (<code>cb2…</code>).</p>
-          <pre><code>docker container start cb2<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">List currently running containers</div>
-          <pre><code>docker ps<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">List ALL containers (running + stopped)</div>
-          <pre><code>docker ps --all<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">5</div>
-        <div class="cmd-body">
-          <div class="cmd-title">View a container's output / logs</div>
-          <pre><code>docker logs cb2<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">6</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Create + start + attach — all in one</div>
-          <p class="cmd-note"><code>docker run</code> is the everyday shortcut combining steps 1 and 2. If the image isn't local, Docker pulls it automatically.</p>
-          <pre><code>docker run hello-world<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
+    <p class="s-desc">Your first steps: pull an image from Docker Hub, turn it into a container, and watch it work.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Create a container from a Docker Hub image</div><p class="cmd-note">Downloads the image if missing and creates a container from it (does not run it yet).</p><pre><code>docker container create hello-world<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Start an existing container</div><p class="cmd-note">Use the first characters of the container ID — three are usually enough.</p><pre><code>docker container start cb2<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">List currently running containers</div><pre><code>docker ps<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">List ALL containers (running + stopped)</div><pre><code>docker ps --all<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">View a container's output / logs</div><pre><code>docker logs cb2<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">6</div><div class="cmd-body"><div class="cmd-title">Create + start + attach — all in one</div><p class="cmd-note"><code>docker run</code> is the everyday shortcut combining steps 1 and 2. If the image isn't local, Docker pulls it automatically.</p><pre><code>docker run hello-world<button class="copy-btn">Copy</button></code></pre></div></div>
     </div>
   </section>
 
-  <!-- ================= SECTION 2 ================= -->
-  <section id="s2">
-    <div class="sec-head">
-      <span class="sec-num">02</span>
-      <h2>Building Your Own Images</h2>
-      <span class="sec-count">2 commands</span>
+  <!-- S2 -->
+  <section id="s2" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-hammer"/></svg></span>
+      <h2 class="s-title">Building Your Own Images</h2>
+      <span class="s-count">2 commands</span>
     </div>
-    <p class="sec-desc">Turn a <strong>Dockerfile</strong> into an image stored locally on your machine.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Build an image from a Dockerfile</div>
-          <p class="cmd-note">Run from the folder containing your Dockerfile, or pass the path explicitly.</p>
-          <pre><code>docker build -t our-web-server .
-docker build -t our-web-server /path/to/files<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">-t</code> tags a human-readable name to the image (otherwise it only gets a random ID).</span>
-            <span class="flag"><code class="k">.</code> is the <strong>build context</strong> — the folder whose files Docker packs into the image.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Build using a differently-named Dockerfile</div>
-          <p class="cmd-note">Useful when you keep several Dockerfiles side by side (e.g. <code>server.dockerfile</code>, <code>client.dockerfile</code>).</p>
-          <pre><code>docker build --file server.dockerfile --tag our-web-server .<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
+    <p class="s-desc">Turn a <strong>Dockerfile</strong> into an image stored locally on your machine.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Build an image from a Dockerfile</div><p class="cmd-note">Run from the folder containing your Dockerfile, or pass the path explicitly.</p><pre><code>docker build -t our-web-server .
+docker build -t our-web-server /path/to/files<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">-t</code> tags a human-readable name to the image (otherwise it only gets a random ID).</span><span class="flag"><code class="k">.</code> is the <strong>build context</strong> — the folder whose files Docker packs into the image.</span></div></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Build using a differently-named Dockerfile</div><p class="cmd-note">Useful when you keep several Dockerfiles side by side.</p><pre><code>docker build --file server.dockerfile --tag our-web-server .<button class="copy-btn">Copy</button></code></pre></div></div>
     </div>
   </section>
 
-  <!-- ================= SECTION 3 ================= -->
-  <section id="s3">
-    <div class="sec-head">
-      <span class="sec-num">03</span>
-      <h2>Running Containers — The Useful Flags</h2>
-      <span class="sec-count">6 commands</span>
+  <!-- S3 -->
+  <section id="s3" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-cube"/></svg></span>
+      <h2 class="s-title">Running Containers — The Useful Flags</h2>
+      <span class="s-count">6 commands</span>
     </div>
-    <p class="sec-desc">Same command, different superpowers: naming, detaching, port mapping, and saving data with volumes.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Run a local image (attached)</div>
-          <p class="cmd-note">Creates and starts a container; your terminal stays attached to its output.</p>
-          <pre><code>docker run our-web-server<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Run detached (free your terminal)</div>
-          <p class="cmd-note">Container keeps running in the background.</p>
-          <pre><code>docker run -d our-web-server<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Give the container a name</div>
-          <p class="cmd-note">No more hunting for random IDs — use the name everywhere (logs, stop, exec…).</p>
-          <pre><code>docker run -d --name api our-web-server
-docker logs api<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Map ports to visit the app in your browser</div>
-          <p class="cmd-note">Opens localhost:5001 on your machine and forwards traffic to port 5000 inside the container.</p>
-          <pre><code>docker run -d --name api -p 5001:5000 our-web-server<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">-p</code> format is <strong>hostPort:containerPort</strong> — left is your machine, right is inside the container.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">5</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Persist data with a volume mount</div>
-          <p class="cmd-note">Data inside a container dies with it. Mounting a host folder keeps it safe on your machine even after the container is removed.</p>
-          <pre><code>docker run --rm --entrypoint sh -v /tmp/container:/tmp ubuntu \
-  -c "echo 'hello there.' &gt; /tmp/file &amp;&amp; cat /tmp/file"<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">-v</code> maps <strong>/tmp/container</strong> on your machine to <strong>/tmp</strong> inside the container — writes go straight to disk on the host.</span>
-            <span class="flag"><code class="k">--entrypoint sh</code> overrides the image's default start command.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">6</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Serve a real website with Nginx — the classic combo</div>
-          <p class="cmd-note">Mounts your local <code>website</code> folder into Nginx's web root and serves it on port 8080. The container deletes itself when stopped.</p>
-          <pre><code>docker run --name "website" -v "$PWD/website:/usr/share/nginx/html" \
-  -p 8080:80 --rm nginx<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">--rm</code> auto-removes the container once it stops — zero cleanup needed.</span>
-          </div>
-        </div>
-      </div>
+    <p class="s-desc">Same command, different superpowers: naming, detaching, port mapping, and saving data with volumes.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Run a local image (attached)</div><p class="cmd-note">Creates and starts a container; your terminal stays attached to its output.</p><pre><code>docker run our-web-server<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Run detached (free your terminal)</div><p class="cmd-note">Container keeps running in the background.</p><pre><code>docker run -d our-web-server<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">Give the container a name</div><p class="cmd-note">No more hunting for random IDs — use the name everywhere.</p><pre><code>docker run -d --name api our-web-server
+docker logs api<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Map ports to visit the app in your browser</div><p class="cmd-note">Opens localhost:5001 on your machine and forwards traffic to port 5000 inside the container.</p><pre><code>docker run -d --name api -p 5001:5000 our-web-server<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">-p</code> format is <strong>hostPort:containerPort</strong> — left is your machine, right is inside the container.</span></div></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">Persist data with a volume mount</div><p class="cmd-note">Data inside a container dies with it. Mounting a host folder keeps it safe on your machine even after the container is removed.</p><pre><code>docker run --rm --entrypoint sh -v /tmp/container:/tmp ubuntu \
+  -c "echo 'hello there.' &gt; /tmp/file &amp;&amp; cat /tmp/file"<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">-v</code> maps <strong>/tmp/container</strong> on your machine to <strong>/tmp</strong> inside the container — writes go straight to disk on the host.</span><span class="flag"><code class="k">--entrypoint sh</code> overrides the image's default start command.</span></div></div></div>
+      <div class="cmd"><div class="n">6</div><div class="cmd-body"><div class="cmd-title">Serve a real website with Nginx</div><p class="cmd-note">Mounts your local <code>website</code> folder into Nginx's web root and serves it on port 8080. The container deletes itself when stopped.</p><pre><code>docker run --name "website" -v "$PWD/website:/usr/share/nginx/html" \
+  -p 8080:80 --rm nginx<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">--rm</code> auto-removes the container once it stops — zero cleanup needed.</span></div></div></div>
     </div>
   </section>
 
-  <!-- ================= SECTION 4 ================= -->
-  <section id="s4">
-    <div class="sec-head">
-      <span class="sec-num">04</span>
-      <h2>Inspecting Containers</h2>
-      <span class="sec-count">5 commands</span>
+  <!-- S4 -->
+  <section id="s4" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-search"/></svg></span>
+      <h2 class="s-title">Inspecting Containers</h2>
+      <span class="s-count">5 commands</span>
     </div>
-    <p class="sec-desc">Peek inside: read output, open a shell, watch resource usage, or dump full configuration details.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Read a container's logs</div>
-          <pre><code>docker logs api<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Open a shell INSIDE a running container</div>
-          <p class="cmd-note">Drop into the container's terminal to explore files and debug. Press <strong>Ctrl + D</strong> to exit.</p>
-          <pre><code>docker exec --interactive --tty d90 bash<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">-i</code> keeps stdin open, <code class="k">-t</code> gives you a proper terminal — together they're the famous <code class="k">-it</code>.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Watch live CPU / memory usage</div>
-          <pre><code>docker stats api<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Full container details as JSON</div>
-          <p class="cmd-note">IP address, mounts, network settings, env variables — everything.</p>
-          <pre><code>docker inspect api<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">5</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Same details, easier to scroll through</div>
-          <pre><code>docker inspect api | less<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
+    <p class="s-desc">Peek inside: read output, open a shell, watch resource usage, or dump full configuration details.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Read a container's logs</div><pre><code>docker logs api<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Open a shell INSIDE a running container</div><p class="cmd-note">Drop into the container's terminal to explore files and debug. Press <strong>Ctrl + D</strong> to exit.</p><pre><code>docker exec --interactive --tty d90 bash<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">-i</code> keeps stdin open, <code class="k">-t</code> gives you a proper terminal — together they're the famous <code class="k">-it</code>.</span></div></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">Watch live CPU / memory usage</div><pre><code>docker stats api<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Full container details as JSON</div><p class="cmd-note">IP address, mounts, network settings, env variables — everything.</p><pre><code>docker inspect api<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">Same details, easier to scroll through</div><pre><code>docker inspect api | less<button class="copy-btn">Copy</button></code></pre></div></div>
     </div>
   </section>
 
-  <!-- ================= SECTION 5 ================= -->
-  <section id="s5">
-    <div class="sec-head">
-      <span class="sec-num">05</span>
-      <h2>Stopping &amp; Removing Containers</h2>
-      <span class="sec-count">6 commands</span>
+  <!-- S5 -->
+  <section id="s5" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-trash"/></svg></span>
+      <h2 class="s-title">Stopping &amp; Removing Containers</h2>
+      <span class="s-count">6 commands</span>
     </div>
-    <p class="sec-desc">From polite shutdown to forceful removal — pick the right level of aggression.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Stop gracefully</div>
-          <p class="cmd-note">Gives the process a moment to shut down cleanly (default grace period: 10s).</p>
-          <pre><code>docker stop d90<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Stop immediately (no waiting)</div>
-          <pre><code>docker stop -t 0 d90<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Force kill</div>
-          <p class="cmd-note">Instant SIGKILL — use when a container refuses to die.</p>
-          <pre><code>docker kill d90<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove a stopped container</div>
-          <pre><code>docker rm d90<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">5</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Force-remove — stop AND remove in one shot</div>
-          <pre><code>docker rm -f api<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">6</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove ALL containers at once</div>
-          <p class="cmd-note">A pipeline worth memorizing:</p>
-          <pre><code>docker ps -aq | xargs docker rm<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">-aq</code> lists <em>only the IDs</em> of all containers (quiet mode).</span>
-            <span class="flag"><code class="k">|</code> pipes that list into <code class="k">xargs</code>, which feeds the IDs to <code>docker rm</code> one by one.</span>
-          </div>
-          <div class="warn"><strong>Careful:</strong> this removes every container on your machine, running or not.</div>
-        </div>
-      </div>
+    <p class="s-desc">From polite shutdown to forceful removal — pick the right level of aggression.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Stop gracefully</div><p class="cmd-note">Gives the process a moment to shut down cleanly (default grace period: 10s).</p><pre><code>docker stop d90<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Stop immediately (no waiting)</div><pre><code>docker stop -t 0 d90<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">Force kill</div><p class="cmd-note">Instant SIGKILL — use when a container refuses to die.</p><pre><code>docker kill d90<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Remove a stopped container</div><pre><code>docker rm d90<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">Force-remove — stop AND remove in one shot</div><pre><code>docker rm -f api<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">6</div><div class="cmd-body"><div class="cmd-title">Remove ALL containers at once</div><p class="cmd-note">A pipeline worth memorizing:</p><pre><code>docker ps -aq | xargs docker rm<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">-aq</code> lists <em>only the IDs</em> of all containers (quiet mode).</span><span class="flag"><code class="k">|</code> pipes that list into <code class="k">xargs</code>, which feeds the IDs to <code>docker rm</code> one by one.</span></div><div class="warn">This removes every container on your machine, running or not.</div></div></div>
     </div>
   </section>
 
-  <!-- ================= SECTION 6 ================= -->
-  <section id="s6">
-    <div class="sec-head">
-      <span class="sec-num">06</span>
-      <h2>Managing Images &amp; Sharing on Docker Hub</h2>
-      <span class="sec-count">4 commands</span>
+  <!-- S6 -->
+  <section id="s6" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-cloud"/></svg></span>
+      <h2 class="s-title">Managing Images &amp; Sharing on Docker Hub</h2>
+      <span class="s-count">4 commands</span>
     </div>
-    <p class="sec-desc">List what you have locally, clean up, then publish your own image for the world (or just your team).</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">View all local images</div>
-          <pre><code>docker images<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove a local image</div>
-          <pre><code>docker rmi our-web-server<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Tag an image for Docker Hub</div>
-          <p class="cmd-note">Docker Hub requires the <strong>username/image:version</strong> format before pushing.</p>
-          <pre><code>docker tag our-web-server salmankalam/our-web-server:1.0<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Push the image to Docker Hub</div>
-          <pre><code>docker push salmankalam/our-web-server:1.0<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
+    <p class="s-desc">List what you have locally, clean up, then publish your own image for the world (or just your team).</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">View all local images</div><pre><code>docker images<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Remove a local image</div><pre><code>docker rmi our-web-server<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">Tag an image for Docker Hub</div><p class="cmd-note">Docker Hub requires the <strong>username/image:version</strong> format before pushing.</p><pre><code>docker tag our-web-server salmankalam/our-web-server:1.0<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Push the image to Docker Hub</div><pre><code>docker push salmankalam/our-web-server:1.0<button class="copy-btn">Copy</button></code></pre></div></div>
     </div>
-
-    <div class="tip"><strong>To delete an image from Docker Hub:</strong> log in at hub.docker.com &rarr; your repository &rarr; Settings &rarr; Delete. There's no CLI command for it.</div>
+    <div class="tip">To delete an image from Docker Hub: log in at hub.docker.com, go to your repository, then Settings and Delete. There's no CLI command for it.</div>
   </section>
 
-  <!-- ================= SECTION 7 ================= -->
-  <section id="s7">
-    <div class="sec-head">
-      <span class="sec-num">07</span>
-      <h2>Cleanup &amp; Reclaiming Space</h2>
-      <span class="sec-count">5 commands</span>
+  <!-- S7 -->
+  <section id="s7" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-broom"/></svg></span>
+      <h2 class="s-title">Cleanup &amp; Reclaiming Space</h2>
+      <span class="s-count">5 commands</span>
     </div>
-    <p class="sec-desc">Docker quietly accumulates leftovers. When things go wrong — or your disk fills up — prune strategically.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove everything unused (the big broom)</div>
-          <p class="cmd-note">Clears unused containers, networks, dangling images and build cache.</p>
-          <pre><code>docker system prune<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove dangling images only</div>
-          <p class="cmd-note">Dangling = untagged images not referenced by any container (often leftover builds).</p>
-          <pre><code>docker image prune<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Aggressively remove ALL images not used by containers</div>
-          <pre><code>docker image prune -a -f<button class="copy-btn">Copy</button></code></pre>
-          <div class="flags">
-            <span class="flag"><code class="k">-a</code> targets every unused image, not just dangling ones.</span>
-            <span class="flag"><code class="k">-f</code> skips the yes/no confirmation prompt.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove all stopped containers</div>
-          <pre><code>docker container prune<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">5</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove unused volumes</div>
-          <pre><code>docker volume prune -f<button class="copy-btn">Copy</button></code></pre>
-          <div class="warn"><strong>Warning:</strong> volumes may contain database data — double-check before pruning.</div>
-        </div>
-      </div>
+    <p class="s-desc">Docker quietly accumulates leftovers. When things go wrong — or your disk fills up — prune strategically.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Remove everything unused (the big broom)</div><p class="cmd-note">Clears unused containers, networks, dangling images and build cache.</p><pre><code>docker system prune<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Remove dangling images only</div><p class="cmd-note">Dangling = untagged images not referenced by any container (often leftover builds).</p><pre><code>docker image prune<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">Aggressively remove ALL images not used by containers</div><pre><code>docker image prune -a -f<button class="copy-btn">Copy</button></code></pre><div class="flags"><span class="flag"><code class="k">-a</code> targets every unused image, not just dangling ones.</span><span class="flag"><code class="k">-f</code> skips the yes/no confirmation prompt.</span></div></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Remove all stopped containers</div><pre><code>docker container prune<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">Remove unused volumes</div><pre><code>docker volume prune -f<button class="copy-btn">Copy</button></code></pre><div class="warn">Volumes may contain database data — double-check before pruning.</div></div></div>
     </div>
-
-    <div class="tip"><strong>Security check:</strong> before trusting an image, scan it with a free vulnerability scanner such as <strong>Clair</strong>, <strong>Trivy</strong> or <strong>Dagda</strong>.</div>
+    <div class="tip">Before trusting an image, scan it with a free vulnerability scanner such as <strong>Clair</strong>, <strong>Trivy</strong> or <strong>Dagda</strong>.</div>
   </section>
 
-  <!-- ================= SECTION 8 ================= -->
-  <section id="s8">
-    <div class="sec-head">
-      <span class="sec-num">08</span>
-      <h2>Everyday Extras Worth Knowing</h2>
-      <span class="sec-count">7 commands</span>
+  <!-- S8 -->
+  <section id="s8" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-grid"/></svg></span>
+      <h2 class="s-title">Everyday Extras Worth Knowing</h2>
+      <span class="s-count">7 commands</span>
     </div>
-    <p class="sec-desc">Not in the original notes, but these come up constantly in daily Docker work.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Download an image without running it</div>
-          <pre><code>docker pull nginx<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Check your Docker version</div>
-          <pre><code>docker version<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">3</div>
-        <div class="cmd-body">
-          <div class="cmd-title">System-wide overview (images, containers, CPU, memory)</div>
-          <pre><code>docker info<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">4</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Rename a running container</div>
-          <pre><code>docker rename api server<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">5</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Copy files between container and host</div>
-          <p class="cmd-note">Works in both directions — flip the arguments to push a file in.</p>
-          <pre><code>docker cp api:/app/log.txt .<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">6</div>
-        <div class="cmd-body">
-          <div class="cmd-title">See how an image was built, layer by layer</div>
-          <p class="cmd-note">Great for understanding image size and debugging builds.</p>
-          <pre><code>docker history our-web-server<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">7</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Multi-container projects with Compose</div>
-          <p class="cmd-note">Define services in a <code>compose.yaml</code>, then spin everything up (or tear it all down) with one command each.</p>
-          <pre><code>docker compose up -d
-docker compose down<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
+    <p class="s-desc">Not in the original notes, but these come up constantly in daily Docker work.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Download an image without running it</div><pre><code>docker pull nginx<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Check your Docker version</div><pre><code>docker version<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">System-wide overview (images, containers, CPU, memory)</div><pre><code>docker info<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Rename a running container</div><pre><code>docker rename api server<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">Copy files between container and host</div><p class="cmd-note">Works in both directions — flip the arguments to push a file in.</p><pre><code>docker cp api:/app/log.txt .<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">6</div><div class="cmd-body"><div class="cmd-title">See how an image was built, layer by layer</div><p class="cmd-note">Great for understanding image size and debugging builds.</p><pre><code>docker history our-web-server<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">7</div><div class="cmd-body"><div class="cmd-title">Multi-container projects with Compose</div><p class="cmd-note">Define services in a <code>compose.yaml</code>, then spin everything up (or tear it all down) with one command each.</p><pre><code>docker compose up -d
+docker compose down<button class="copy-btn">Copy</button></code></pre></div></div>
     </div>
   </section>
 
-  <!-- ================= SECTION 9 ================= -->
-  <section id="s9">
-    <div class="sec-head">
-      <span class="sec-num">09</span>
-      <h2>Build-Time Layer Cleanup</h2>
-      <span class="sec-count">2 commands</span>
+  <!-- S9 -->
+  <section id="s9" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-layers"/></svg></span>
+      <h2 class="s-title">Build-Time Layer Cleanup</h2>
+      <span class="s-count">2 commands</span>
     </div>
-    <p class="sec-desc">Every Dockerfile instruction creates a cached layer. These flags control whether failed-build leftovers stick around.</p>
-
-    <div class="cmd-list">
-      <div class="cmd">
-        <div class="num">1</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Always remove intermediate layers</div>
-          <p class="cmd-note">Even when the build fails — keeps things tidy while experimenting.</p>
-          <pre><code>docker build --force-rm=true .<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
-
-      <div class="cmd">
-        <div class="num">2</div>
-        <div class="cmd-body">
-          <div class="cmd-title">Remove intermediate layers only on success</div>
-          <p class="cmd-note">Failed layers stay behind so you can inspect what went wrong.</p>
-          <pre><code>docker build --rm=true .<button class="copy-btn">Copy</button></code></pre>
-        </div>
-      </div>
+    <p class="s-desc">Every Dockerfile instruction creates a cached layer. These flags control whether failed-build leftovers stick around.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Always remove intermediate layers</div><p class="cmd-note">Even when the build fails — keeps things tidy while experimenting.</p><pre><code>docker build --force-rm=true .<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Remove intermediate layers only on success</div><p class="cmd-note">Failed layers stay behind so you can inspect what went wrong.</p><pre><code>docker build --rm=true .<button class="copy-btn">Copy</button></code></pre></div></div>
     </div>
   </section>
 
-  <!-- ================= CHEAT SHEET ================= -->
-  <section id="cheat">
-    <div class="sec-head">
-      <span class="sec-num">&#9733;</span>
-      <h2>The 60-Second Cheat Sheet</h2>
+  <!-- CHEAT -->
+  <section id="cheat" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-bolt"/></svg></span>
+      <h2 class="s-title">The 60-Second Cheat Sheet</h2>
     </div>
-    <p class="sec-desc">The commands you'll type 90% of the time.</p>
-
-    <div class="sheet-wrap">
-      <table class="sheet">
-        <thead>
-          <tr><th>I want to…</th><th>Command</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Run something quickly</td><td><code class="c">docker run hello-world</code></td></tr>
-          <tr><td>Run in the background with a name + port</td><td><code class="c">docker run -d --name api -p 5001:5000 img</code></td></tr>
-          <tr><td>See what's running</td><td><code class="c">docker ps</code> / <code class="c">docker ps -a</code></td></tr>
-          <tr><td>Read output</td><td><code class="c">docker logs api</code></td></tr>
-          <tr><td>Get a shell inside</td><td><code class="c">docker exec -it api bash</code></td></tr>
-          <tr><td>Stop it</td><td><code class="c">docker stop api</code></td></tr>
-          <tr><td>Delete it</td><td><code class="c">docker rm -f api</code></td></tr>
-          <tr><td>List / delete images</td><td><code class="c">docker images</code> / <code class="c">docker rmi img</code></td></tr>
-          <tr><td>Build my own</td><td><code class="c">docker build -t myapp .</code></td></tr>
-          <tr><td>Publish it</td><td><code class="c">docker tag myapp user/myapp:1.0</code> &rarr; <code class="c">docker push user/myapp:1.0</code></td></tr>
-          <tr><td>Clean everything unused</td><td><code class="c">docker system prune</code></td></tr>
-        </tbody>
-      </table>
+    <p class="s-desc">The commands you'll type 90% of the time.</p>
+    <div class="cheat-grid">
+      <div class="cheat-item"><span class="cheat-label">Run something</span><span class="cheat-code">docker run hello-world</span></div>
+      <div class="cheat-item"><span class="cheat-label">Background + port</span><span class="cheat-code">docker run -d --name api -p 5001:5000 img</span></div>
+      <div class="cheat-item"><span class="cheat-label">What's running</span><span class="cheat-code">docker ps</span></div>
+      <div class="cheat-item"><span class="cheat-label">All containers</span><span class="cheat-code">docker ps -a</span></div>
+      <div class="cheat-item"><span class="cheat-label">Read output</span><span class="cheat-code">docker logs api</span></div>
+      <div class="cheat-item"><span class="cheat-label">Shell inside</span><span class="cheat-code">docker exec -it api bash</span></div>
+      <div class="cheat-item"><span class="cheat-label">Stop it</span><span class="cheat-code">docker stop api</span></div>
+      <div class="cheat-item"><span class="cheat-label">Delete it</span><span class="cheat-code">docker rm -f api</span></div>
+      <div class="cheat-item"><span class="cheat-label">List images</span><span class="cheat-code">docker images</span></div>
+      <div class="cheat-item"><span class="cheat-label">Remove image</span><span class="cheat-code">docker rmi img</span></div>
+      <div class="cheat-item"><span class="cheat-label">Build my own</span><span class="cheat-code">docker build -t myapp .</span></div>
+      <div class="cheat-item"><span class="cheat-label">Publish it</span><span class="cheat-code">docker tag myapp u/img:1.0 && docker push u/img:1.0</span></div>
+      <div class="cheat-item"><span class="cheat-label">Clean all</span><span class="cheat-code">docker system prune</span></div>
     </div>
   </section>
 
-</main>
+  <footer>Built from hands-on notes &middot; Docker Command Guide &middot; <b>43 commands</b> across <b>9 sections</b></footer>
 
-<footer>Built from hands-on notes &middot; Docker Command Guide &middot; 43 commands across 9 sections</footer>
+</div>
 
 <script>
+  window.addEventListener('scroll', function () {
+    var h = document.documentElement;
+    document.getElementById('progressBar').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+  });
+
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.closest('pre').querySelector('code');
@@ -917,6 +616,22 @@ docker compose down<button class="copy-btn">Copy</button></code></pre>
       });
     });
   });
+
+  var sections = document.querySelectorAll('.section, #concepts');
+  var navLinks = document.querySelectorAll('.side-nav a');
+  function updateActive() {
+    var y = window.scrollY + 120, cur = '';
+    sections.forEach(function (s) { if (s.offsetTop <= y) cur = s.id; });
+    navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+  }
+  window.addEventListener('scroll', updateActive); updateActive();
+
+  var toggle = document.getElementById('menuToggle');
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('menuOverlay');
+  toggle.addEventListener('click', function () { sidebar.classList.toggle('open'); overlay.classList.toggle('show'); });
+  overlay.addEventListener('click', function () { sidebar.classList.remove('open'); overlay.classList.remove('show'); });
+  navLinks.forEach(function (a) { a.addEventListener('click', function () { sidebar.classList.remove('open'); overlay.classList.remove('show'); }); });
 </script>
 
 </body>
