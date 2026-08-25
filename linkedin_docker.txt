@@ -1,0 +1,146 @@
+====== DOCKER ===============
+
+DOCKERHUB IMAGES CONTAINERS
+
+1. to create a container from images from docker hub
+	docker container create hello-world
+
+2. to start a container
+	docker container start containerId
+
+3. to see currently running containers
+	docker ps 
+
+4. to see all containers
+	docker ps --all
+
+5. to see logs
+	docker logs firstThreeIdChars
+	docker logs cb2
+
+6. to create, start and attach the container all in one command
+	docker run hello-world
+
+=================================
+
+LOCAL IMAGES
+
+1. to build a docker image from dockerfile
+	docker build -t nameTheImage .
+	docker build -t nameTheImage /path/to/files
+
+-t: is used to tag a name to an image, by default has id
+. or /path: if files are in current directory or location of files
+context: is the folder containing the files that docker will include in the image
+
+2. to create a container / run the built image
+	docker run nameTheImage
+
+3. to build an image from server.dockerfile
+	docker build --file server.dockerfile --tag nameTheImage . 
+
+4. to forcefully stop a container
+	docker kill id
+
+5. to run a container but not attack the terminal to it
+	docker run -d nameTheImage
+
+6. to enter in container terminal
+	docker exec --interactive --tty d90d(id) bash
+	ctrl + d # exit
+
+7. to stop a container 
+	docker stop id
+
+8. to immediately stop a container
+	docker stop -t 0 id
+
+9. to remove a container 
+	docker rm id
+
+10. to remove all the containers
+	docker ps -aq | xargs docker rm
+
+-aq: shows the id of all containers 
+|: pipe, uses the left command output as input to right command 
+takes all container ids and feeds it one by one to xargs and runs docker rm
+
+11. to view all docker images
+	docker images
+
+12. to remove an image
+	docker rmi nameTheImage
+
+13. to name a container instead, so we dont have to use its id
+	docker run -d --name nameTheContainer nameTheImage
+	docker logs nameTheContainer # now uses name not id
+
+14. to stop and remove a container
+	docker rm -f id
+	docker rm -f nameTheContainer
+
+15. to view a localhost running in a container, map it to host port
+	docker run -d --name nameTheContainer -p 5001:5000 nameTheImage 
+
+5001: on our machine, 5000: on container
+
+16. to map a file from the container to the host machine file, to save its data, cuz it doesn't get saved when a container is removed or destroyed
+	docker run --rm --entrypoint sh -v /tmp/container:/tmp ubuntu -c "echo 'hello there.' > /tmp/file && cat /tmp/file"
+
+-v /tmp/container:/tmp: maps local file to container file, so the data in container file gets saved to local
+
+17. to create an nginx container from dockerhub and name it "website" and run the given website on port 8080, nginx uses port 80 and then remove it
+	docker run --name "webiste" -v "$PWD/website:/usr/share/nginx/html" -p 8080:80 --rm nginx
+
+============================
+
+DOCKERHUB
+
+1. to tag the image to push on dockerhub
+	docker tag nameTheImage username/ImagenameOnDockerhub:versionNumber
+	docker tag our-web-server salmankalam/our-web-server:1.0
+
+2. to push image on dockerhub
+	docker push salmankalam/our-web-server:1.0
+
+3. to delete an image from dockerhub
+	go to dockerhub > settings > delete an image
+
+=============================
+
+WHEN THINGS GO WRONG
+
+1. to remove unused resources (containers, images, networks) to claim free space 
+	docker system prune
+
+2. to smartly remove dangling images (untagged or not referenced by other containers)
+	docker image prune
+
+3. to remove all images not used by existing containers
+	docker image prune -a -f
+
+-f: to not ask for yes or no
+
+4. to remove stopped containers
+	docker container prune
+
+5. to remove volumes
+	docker volume prune -f
+
+2. to view the stats of a container
+	docker stats containerName
+
+3. to view detailed info of a container in json format  
+	docker inspect containerName
+
+4. to view less detailed info
+	docker inspect containerName | less
+
+5. to verify an image is safe, free image scanners
+	clair, trivy, dagda
+
+==============================
+
+docker build --force-rm=true . # remove intermediate layers always
+docker build --rm=true . # remove intermediate layers when build is successful
+
