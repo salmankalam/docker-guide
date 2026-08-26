@@ -33,10 +33,10 @@ LOCAL IMAGES
 . or /path: if files are in current directory or location of files
 context: is the folder containing the files that docker will include in the image
 
-2. to create a container / run the built image
+2. to create, start and attach the container all in one command
 	docker run nameTheImage
 
-3. to build an image from server.dockerfile
+3. to build an image from a different dockerfile like server.dockerfile
 	docker build --file server.dockerfile --tag nameTheImage . 
 
 4. to forcefully stop a container
@@ -127,16 +127,16 @@ WHEN THINGS GO WRONG
 5. to remove volumes
 	docker volume prune -f
 
-2. to view the stats of a container
+6. to view the stats of a container
 	docker stats containerName
 
-3. to view detailed info of a container in json format  
+7. to view detailed info of a container in json format  
 	docker inspect containerName
 
-4. to view less detailed info
+8. to view less detailed info
 	docker inspect containerName | less
 
-5. to verify an image is safe, free image scanners
+9. to verify an image is safe, free image scanners
 	clair, trivy, dagda
 
 ==============================
@@ -144,3 +144,54 @@ WHEN THINGS GO WRONG
 docker build --force-rm=true . # remove intermediate layers always
 docker build --rm=true . # remove intermediate layers when build is successful
 
+==============================
+
+DOCKER COMPOSE
+
+docker compose file should be named as: docker-compose.yaml
+
+1. to build the image, create and start all the container in yaml 
+	docker-compose up
+
+2. to build the image, create and start specific container
+	docker-compose up serviceName
+
+2. to stop all running containers 
+	docker-compose stop
+
+3. to stop and delete all containers, images and artifacts
+	docker-compose down
+
+4. to stop and start the containers immediately 
+	docker-compose restart
+
+5. to run services that are part of a profile
+	docker-compose --profile profile_name up
+	docker-compose --profile storefront_services up
+
+works the same for up, down, stop, restart
+
+6. to run overridden compose file:
+	docker-compose --file docker-compose.yaml --file docker-compose.local.yaml up
+
+===========================
+
+docker-compose notes
+
+target: is a file path inside the container where the volume data will be stored
+source: is a file path outside the container, on the host machine where the volume data lives
+default-profile: if a service is not given a profile it will be included and run with every service profile
+Now docker-compose up will only run default services (services that are not part of any profile)
+
+When to use multiple compose files?
+
+When there are distinct desired behavior that do not coincide
+eg: compose files for different environments like staging and testing
+not eg: having different components of a system in multiple compose files
+
+docker compose files can be overridden using name: 
+docker-compose.override.yaml
+docker-compose.local.yaml
+docker-compose.staging.yaml
+
+overriding can only be done for specific fields like environment variables, overridden file will inherit from the base docker-compose.yaml file and overridden file will be given preference

@@ -1,0 +1,54 @@
+version: "3.9" # version of docker-compose, usually same as docker version
+
+services: # services section defines the containers that will be run
+  scheduler:
+    build: scheduler/.
+    ports:
+      - "81:80" # maps port 81 of the host to port 80 of the container
+    profiles: # specifies which services to run based on the profile
+      - scheduling_services
+  storefront:
+    build: # build section defines how to build the container image
+      context: storefront/. # specifies the directory to use for the build
+      args: # build arguments for the Dockerfile
+        - region=us-east-1
+
+    environment: # environment variables for the container
+      - runtime_env=dev
+
+    ports:
+      - "80:80" # maps port 80 of the host to port 80 of the container
+      - "443:443" # maps port 443 of the host to port 443 of the container
+
+    depends_on: 
+    # specifies dependencies between services, 
+    # ensuring that the 'database' service is started before 'storefront'
+      - database
+      
+    profiles:
+      - storefront_services
+  database:
+    image: "mysql:${TAG:-latest}" 
+    # specifies to use dockerhub image for the container
+    # TAG is an environment variable to specify the version of mysql to use,
+    # defaults to latest if not specified 
+
+    env_file: # specifies environment variables but in a file 
+      - ./mysql/env_vars
+
+    volumes: # mounts a volume to persist data
+      - ./mysql:/var/lib/mysql:rw
+      # mounts the local mysql directory to the
+      # container's /var/lib/mysql directory
+      # gives read-write access to the container for the local directory
+
+      - kinetico:/var/lib/mysql:rw 
+      # mounts the named volume 'kinetico' to the 
+      # container's /var/lib/mysql directory instead of the source directory. 
+
+      # compose will atuomatically copy data from old to new containers, 
+      # across container restarts and recreations.
+volumes:
+  kinetico: 
+  # defines a named volume 'kinetico' that can be used by services 
+  # to persist data across container restarts and recreations.

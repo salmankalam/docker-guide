@@ -173,6 +173,7 @@
   .def:nth-child(1)::before { background: var(--violet); }
   .def:nth-child(2)::before { background: var(--cyan); }
   .def:nth-child(3)::before { background: #34d399; }
+  .def:nth-child(4)::before { background: #e879f9; }
   .def .dico {
     grid-row: 1 / span 3; width: 50px; height: 50px; border-radius: 13px;
     display: grid; place-items: center; color: #fff;
@@ -180,6 +181,7 @@
   .def:nth-child(1) .dico { background: rgba(139,92,246,.16); color: var(--violet); }
   .def:nth-child(2) .dico { background: rgba(34,211,238,.16); color: var(--cyan); }
   .def:nth-child(3) .dico { background: rgba(52,211,153,.16); color: #34d399; }
+  .def:nth-child(4) .dico { background: rgba(232,121,249,.16); color: #e879f9; }
   .def .dico .ico { width: 24px; height: 24px; }
   .def h3 { font-family: var(--display); font-size: 1.08rem; font-weight: 600; margin-bottom: 6px; }
   .def p { color: var(--muted); font-size: .92rem; }
@@ -191,6 +193,7 @@
   .def:nth-child(1) .analogy { color: #c4b5fd; border-color: rgba(139,92,246,.25); }
   .def:nth-child(2) .analogy { color: #a5f0fb; border-color: rgba(34,211,238,.25); }
   .def:nth-child(3) .analogy { color: #9ff0cf; border-color: rgba(52,211,153,.25); }
+  .def:nth-child(4) .analogy { color: #f5c8ff; border-color: rgba(232,121,249,.25); }
 
   /* ---- section ---- */
   .section { margin-top: 108px; scroll-margin-top: 28px; }
@@ -220,6 +223,7 @@
   #s7 { --c: #a3e635; }
   #s8 { --c: #c084fc; }
   #s9 { --c: #2dd4bf; }
+  #s10 { --c: #e879f9; }
   #cheat { --c: #fb923c; }
   .s-badge { color: var(--c); border-color: color-mix(in srgb, var(--c) 35%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
   .s-count { color: var(--c); border-color: color-mix(in srgb, var(--c) 30%, transparent); }
@@ -367,10 +371,11 @@
     <a href="#s7"><span class="chip-ico"><svg class="ico"><use href="#i-broom"/></svg></span> Cleanup<span class="count">5</span></a>
     <a href="#s8"><span class="chip-ico"><svg class="ico"><use href="#i-grid"/></svg></span> Everyday Extras<span class="count">7</span></a>
     <a href="#s9"><span class="chip-ico"><svg class="ico"><use href="#i-layers"/></svg></span> Build Flags<span class="count">2</span></a>
+    <a href="#s10"><span class="chip-ico"><svg class="ico"><use href="#i-stack"/></svg></span> Docker Compose<span class="count">7</span></a>
     <div class="side-divider"></div>
     <a href="#cheat"><span class="chip-ico"><svg class="ico"><use href="#i-bolt"/></svg></span> Cheat Sheet</a>
   </nav>
-  <div class="side-foot"><span class="live"></span> 43 commands &middot; 9 sections</div>
+  <div class="side-foot"><span class="live"></span> 50 commands &middot; 10 sections</div>
 </aside>
 
 <div class="main">
@@ -383,9 +388,9 @@
     <p class="lead">Every command from first principles to production — organized, explained, and one click from your clipboard.</p>
     <p class="author">by <b>SALMAN KALAM</b></p>
     <div class="hero-stats">
-      <div class="hstat"><div class="v c1">43</div><div class="l">Commands</div></div>
-      <div class="hstat"><div class="v c2">9</div><div class="l">Sections</div></div>
-      <div class="hstat"><div class="v c3">3</div><div class="l">Core Concepts</div></div>
+      <div class="hstat"><div class="v c1">50</div><div class="l">Commands</div></div>
+      <div class="hstat"><div class="v c2">10</div><div class="l">Sections</div></div>
+      <div class="hstat"><div class="v c3">4</div><div class="l">Core Concepts</div></div>
     </div>
   </div>
 
@@ -414,6 +419,14 @@
           <h3>What is a Container?</h3>
           <p>A container is a running instance of an image — an isolated, lightweight process with its own filesystem, ports and process space. You can start, stop, inspect and delete containers freely; creating a new one takes seconds because the image stays untouched.</p>
           <div class="analogy">Image = blueprint, Container = the actual running house.</div>
+        </div>
+      </article>
+      <article class="def">
+        <div class="dico"><svg class="ico"><use href="#i-stack"/></svg></div>
+        <div>
+          <h3>What is Docker Compose?</h3>
+          <p>Docker Compose is a tool for running <strong>multiple containers together</strong> from a single config file (usually named <strong>docker-compose.yaml</strong>). Instead of typing many <strong>docker run</strong> commands by hand, you describe every service, network and volume once and start them all with one command.</p>
+          <div class="analogy">Like a recipe book for your whole app — one file launches the web server, database and cache together instead of cooking each dish separately.</div>
         </div>
       </article>
     </div>
@@ -577,6 +590,30 @@ docker compose down<button class="copy-btn">Copy</button></code></pre></div></di
     </div>
   </section>
 
+  <!-- S10 -->
+  <section id="s10" class="section">
+    <div class="s-head">
+      <span class="s-badge"><svg class="ico"><use href="#i-stack"/></svg></span>
+      <h2 class="s-title">Orchestrating with Docker Compose</h2>
+      <span class="s-count">7 commands</span>
+    </div>
+    <p class="s-desc">Compose manages multi-container apps from one <strong>docker-compose.yaml</strong> file. One command spins up (or tears down) your whole stack — web server, database, cache and all.</p>
+    <div class="cmds">
+      <div class="cmd"><div class="n">1</div><div class="cmd-body"><div class="cmd-title">Build, create &amp; start ALL services</div><p class="cmd-note">Reads docker-compose.yaml, builds images if needed, then starts every container. Add <code>-d</code> to run in the background.</p><pre><code>docker-compose up
+docker-compose up -d<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">2</div><div class="cmd-body"><div class="cmd-title">Start a SPECIFIC service</div><p class="cmd-note">Only bring up one named service (and its dependencies).</p><pre><code>docker-compose up serviceName<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">3</div><div class="cmd-body"><div class="cmd-title">Stop all running containers</div><pre><code>docker-compose stop<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">4</div><div class="cmd-body"><div class="cmd-title">Stop &amp; delete everything</div><p class="cmd-note">Removes containers, networks and the default image. Add <code>-v</code> to also wipe named volumes.</p><pre><code>docker-compose down
+docker-compose down -v<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">5</div><div class="cmd-body"><div class="cmd-title">Restart containers immediately</div><pre><code>docker-compose restart<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">6</div><div class="cmd-body"><div class="cmd-title">Run only services in a profile</div><p class="cmd-note">Services tagged with a profile only run when you ask for it — works the same for up, down, stop and restart.</p><pre><code>docker-compose --profile profile_name up
+docker-compose --profile storefront_services up<button class="copy-btn">Copy</button></code></pre></div></div>
+      <div class="cmd"><div class="n">7</div><div class="cmd-body"><div class="cmd-title">Run with an overridden compose file</div><p class="cmd-note">Pass extra <code>--file</code> flags; later files inherit from the base and override specific fields (e.g. environment variables).</p><pre><code>docker-compose --file docker-compose.yaml --file docker-compose.local.yaml up<button class="copy-btn">Copy</button></code></pre></div></div>
+    </div>
+    <div class="tip">In a volume mount, <strong>source</strong> is the path on your host machine and <strong>target</strong> is the path inside the container where the data is stored.</div>
+    <div class="tip">A service with no profile is a "default" service and runs with every <code>docker-compose up</code>. Use separate compose files (e.g. <code>docker-compose.staging.yaml</code>) for different environments — not to split one system into pieces.</div>
+  </section>
+
   <!-- CHEAT -->
   <section id="cheat" class="section">
     <div class="s-head">
@@ -606,7 +643,7 @@ docker compose down<button class="copy-btn">Copy</button></code></pre></div></di
     </div>
   </section>
 
-  <footer>Authored by <b>SALMAN KALAM</b> &middot; Built from hands-on notes &middot; <b>43 commands</b> across <b>9 sections</b></footer>
+  <footer>Authored by <b>SALMAN KALAM</b> &middot; Built from hands-on notes &middot; <b>50 commands</b> across <b>10 sections</b></footer>
 
 </div>
 
