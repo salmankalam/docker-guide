@@ -211,6 +211,15 @@
     border: 1px solid var(--line); background: var(--surface);
   }
   .s-desc { color: var(--muted); font-size: .92rem; margin-bottom: 24px; max-width: 720px; }
+  .example-head {
+    display: flex; align-items: center; gap: 10px;
+    margin: 26px 0 10px; font-family: var(--display); font-weight: 600; font-size: .9rem; color: var(--ink);
+  }
+  .example-tag {
+    font-size: .62rem; font-weight: 700; letter-spacing: 1px;
+    color: #e879f9; background: rgba(232,121,249,.12); border: 1px solid rgba(232,121,249,.3);
+    border-radius: 5px; padding: 2px 8px;
+  }
 
   /* per-section accent via --c */
   .section { --c: var(--violet); }
@@ -258,6 +267,18 @@
     scrollbar-width: thin; scrollbar-color: var(--line) transparent;
   }
   pre code { font-family: var(--mono); }
+  /* ---- editor-style syntax colours (highlight.js) ---- */
+  pre code.hljs { background: transparent; padding: 0; color: var(--code-ink); }
+  .hljs-comment, .hljs-quote { color: #5f7186; font-style: italic; }
+  .hljs-string, .hljs-regexp, .hljs-addition { color: #9ece6a; }
+  .hljs-number, .hljs-literal { color: #ff9e64; }
+  .hljs-attr, .hljs-attribute, .hljs-meta .hljs-keyword { color: #bb9af7; }
+  .hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-name, .hljs-tag { color: #f7768e; }
+  .hljs-title, .hljs-section, .hljs-function .hljs-title, .hljs-title.function_ { color: #7dcfff; }
+  .hljs-params { color: #c0caf5; }
+  .hljs-meta, .hljs-symbol, .hljs-variable, .hljs-template-variable, .hljs-property { color: #e0af68; }
+  .hljs-operator, .hljs-punctuation { color: #f472b6; }
+  .hljs-type, .hljs-class .hljs-title { color: #2dd4bf; }
   .copy-btn {
     position: absolute; top: 8px; right: 8px;
     background: var(--surface-2); color: var(--muted);
@@ -612,6 +633,62 @@ docker-compose --profile storefront_services up<button class="copy-btn">Copy</bu
     </div>
     <div class="tip">In a volume mount, <strong>source</strong> is the path on your host machine and <strong>target</strong> is the path inside the container where the data is stored.</div>
     <div class="tip">A service with no profile is a "default" service and runs with every <code>docker-compose up</code>. Use separate compose files (e.g. <code>docker-compose.staging.yaml</code>) for different environments — not to split one system into pieces.</div>
+
+    <div class="example-head"><span class="example-tag">EXAMPLE</span> docker-compose.yaml</div>
+    <pre><code>version: "3.9" # version of docker-compose, usually same as docker version
+
+services: # services section defines the containers that will be run
+  scheduler:
+    build: scheduler/.
+    ports:
+      - "81:80" # maps port 81 of the host to port 80 of the container
+    profiles: # specifies which services to run based on the profile
+      - scheduling_services
+  storefront:
+    build: # build section defines how to build the container image
+      context: storefront/. # specifies the directory to use for the build
+      args: # build arguments for the Dockerfile
+        - region=us-east-1
+
+    environment: # environment variables for the container
+      - runtime_env=dev
+
+    ports:
+      - "80:80" # maps port 80 of the host to port 80 of the container
+      - "443:443" # maps port 443 of the host to port 443 of the container
+
+    depends_on:
+    # specifies dependencies between services,
+    # ensuring that the 'database' service is started before 'storefront'
+      - database
+
+    profiles:
+      - storefront_services
+  database:
+    image: "mysql:${TAG:-latest}"
+    # specifies to use dockerhub image for the container
+    # TAG is an environment variable to specify the version of mysql to use,
+    # defaults to latest if not specified
+
+    env_file: # specifies environment variables but in a file
+      - ./mysql/env_vars
+
+    volumes: # mounts a volume to persist data
+      - ./mysql:/var/lib/mysql:rw
+      # mounts the local mysql directory to the
+      # container's /var/lib/mysql directory
+      # gives read-write access to the container for the local directory
+
+      - kinetico:/var/lib/mysql:rw
+      # mounts the named volume 'kinetico' to the
+      # container's /var/lib/mysql directory instead of the source directory.
+
+      # compose will atuomatically copy data from old to new containers,
+      # across container restarts and recreations.
+volumes:
+  kinetico:
+  # defines a named volume 'kinetico' that can be used by services
+  # to persist data across container restarts and recreations.<button class="copy-btn">Copy</button></code></pre>
   </section>
 
   <!-- CHEAT -->
@@ -647,7 +724,18 @@ docker-compose --profile storefront_services up<button class="copy-btn">Copy</bu
 
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
+  // move copy buttons out of <code> so syntax highlighting doesn't swallow them
+  // and so the copied text stays clean
+  document.querySelectorAll('pre code .copy-btn').forEach(function (b) { b.closest('pre').appendChild(b); });
+
+  if (window.hljs) {
+    document.querySelectorAll('.cmd-body pre code').forEach(function (c) { c.classList.add('language-bash'); });
+    var yc = document.querySelector('#s10 pre code'); if (yc) yc.classList.add('language-yaml');
+    hljs.highlightAll();
+  }
+
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.closest('pre').querySelector('code');
